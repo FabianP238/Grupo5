@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistema de Gestión Académica</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+        
+        .login-container {
+            background: white;
+            padding: 35px 30px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 380px;
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .login-header h1 {
+            color: #1a202c;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .login-header p {
+            color: #718096;
+            font-size: 13px;
+        }
+        
+        .login-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+        }
+        
+        .login-icon svg {
+            width: 30px;
+            height: 30px;
+            fill: white;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #4a5568;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 5px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .error-message {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+            text-align: center;
+            font-size: 13px;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 10px;
+            color: #667eea;
+            font-size: 13px;
+        }
+        
+        .loading::after {
+            content: '';
+            animation: dots 1s infinite;
+        }
+        
+        @keyframes dots {
+            0% { content: '.'; }
+            33% { content: '..'; }
+            66% { content: '...'; }
+        }
+        
+        .demo-accounts {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 15px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .demo-accounts h3 {
+            font-size: 12px;
+            color: #475569;
+            margin-bottom: 10px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .account-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            font-size: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .account-item:last-child {
+            border-bottom: none;
+        }
+        
+        .account-item span:first-child {
+            color: #64748b;
+        }
+        
+        .account-item span:last-child {
+            color: #667eea;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .account-item span:last-child:hover {
+            text-decoration: underline;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 15px;
+            color: #a0aec0;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <div class="login-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3z"/>
+                </svg>
+            </div>
+            <h1>Sistema Académico</h1>
+            <p>Inicie sesión</p>
+        </div>
+        
+        <div id="error-message" class="error-message"></div>
+        
+        <form id="login-form" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label>Usuario</label>
+                <input type="text" id="username" placeholder="admin" required>
+            </div>
+            <div class="form-group">
+                <label>Contraseña</label>
+                <input type="password" id="password" placeholder="password123" required>
+            </div>
+            <button type="submit" class="btn" id="submit-btn">Entrar</button>
+            <div id="loading" class="loading">Verificando...</div>
+        </form>
+        
+        <div class="demo-accounts">
+            <h3>Cuentas de Prueba (clic)</h3>
+            <div class="account-item">
+                <span>Admin:</span>
+                <span onclick="fill('admin', 'password123')">admin</span>
+            </div>
+            <div class="account-item">
+                <span>Secretaria:</span>
+                <span onclick="fill('secretaria', 'password123')">secretaria</span>
+            </div>
+            <div class="account-item">
+                <span>Docente:</span>
+                <span onclick="fill('docente1', 'password123')">docente1</span>
+            </div>
+            <div class="account-item">
+                <span>Estudiante:</span>
+                <span onclick="fill('estudiante1', 'password123')">estudiante1</span>
+            </div>
+        </div>
+        
+        <div class="footer">© 2024 SGA</div>
+    </div>
+
+    <script>
+        function fill(u, p) {
+            document.getElementById('username').value = u;
+            document.getElementById('password').value = p;
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+            const err = document.getElementById('error-message');
+            const btn = document.getElementById('submit-btn');
+            const load = document.getElementById('loading');
+            
+            err.style.display = 'none';
+            btn.style.display = 'none';
+            load.style.display = 'block';
+            
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username: u, password: p})
+                });
+                const data = await res.json();
+                
+                if (res.ok) {
+                    localStorage.setItem('sga_token', data.token);
+                    localStorage.setItem('sga_user', JSON.stringify(data.user));
+                    
+                    const roles = {admin: '/admin', secretaria: '/secretaria', docente: '/docente', estudiante: '/estudiante'};
+                    window.location.href = roles[data.user.tipo_usuario] || '/';
+                } else {
+                    err.textContent = data.message || 'Error';
+                    err.style.display = 'block';
+                }
+            } catch (error) {
+                err.textContent = 'Error de conexión';
+                err.style.display = 'block';
+            }
+            
+            btn.style.display = 'block';
+            load.style.display = 'none';
+        }
+    </script>
+</body>
+</html>

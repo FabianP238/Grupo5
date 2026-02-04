@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario y Mantenimiento</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            min-height: 100vh;
+            background: #f8fafc;
+        }
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            padding: 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+        .sidebar-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .sidebar-header p {
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+        .menu-section {
+            padding: 20px 0 10px;
+        }
+        .menu-section-title {
+            padding: 10px 20px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #64748b;
+            font-weight: 600;
+        }
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+            margin: 2px 0;
+        }
+        .menu-item:hover {
+            background: rgba(255,255,255,0.08);
+            border-left-color: #3498db;
+        }
+        .menu-item.active {
+            background: linear-gradient(90deg, rgba(52, 152, 219, 0.2) 0%, transparent 100%);
+            border-left-color: #3498db;
+        }
+        .menu-item svg {
+            width: 22px;
+            height: 22px;
+            margin-right: 12px;
+            fill: #94a3b8;
+        }
+        .menu-item:hover svg,
+        .menu-item.active svg {
+            fill: #e2e8f0;
+        }
+        .menu-item span {
+            font-size: 0.95rem;
+            color: #e2e8f0;
+        }
+        .content {
+            flex: 1;
+            padding: 30px;
+            margin-left: 260px;
+            background: #f8fafc;
+        }
+        .section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .page-header h1 {
+            font-size: 1.8rem;
+            color: #1e293b;
+            font-weight: 700;
+        }
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .card-header h2 {
+            color: #1e293b;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+        th {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 16px 20px;
+            text-align: left;
+        }
+        td {
+            padding: 14px 20px;
+            text-align: left;
+            border-bottom: 1px solid #f1f5f9;
+            color: #475569;
+            font-size: 0.9rem;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        tbody tr {
+            transition: all 0.2s ease;
+        }
+        tbody tr:hover {
+            background: linear-gradient(90deg, #ebf5fb 0%, #fff 50%);
+        }
+        tbody tr:nth-child(even) {
+            background: #fafafa;
+        }
+        tbody tr:nth-child(even):hover {
+            background: linear-gradient(90deg, #ebf5fb 0%, #fff 50%);
+        }
+        .shadow-row {
+            opacity: 0.6;
+            background: #f0f0f0 !important;
+        }
+        .shadow-row:hover {
+            background: #e0e0e0 !important;
+        }
+        .text-muted {
+            color: #94a3b8;
+            font-style: italic;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.35);
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            color: #475569;
+        }
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+        }
+        .btn-eliminar {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+        .btn-eliminar:hover {
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.35);
+        }
+        .badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .badge-disponible {
+            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+            color: #166534;
+        }
+        .badge-mantenimiento {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            color: #92400e;
+        }
+        .badge-baja {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            color: #991b1b;
+        }
+        .badge-inactivo {
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            color: #64748b;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.1);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background-color: white;
+            margin: 3% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 500px;
+            max-width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .modal-header h2 {
+            margin: 0;
+            color: #1e293b;
+            font-size: 1.3rem;
+        }
+        .close-modal {
+            font-size: 28px;
+            cursor: pointer;
+            color: #94a3b8;
+            transition: color 0.3s;
+            line-height: 1;
+        }
+        .close-modal:hover {
+            color: #1e293b;
+        }
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+        /* User info */
+        .user-info {
+            padding: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            margin-top: auto;
+            background: rgba(0,0,0,0.2);
+        }
+        .user-info-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        .user-details h4 {
+            font-size: 0.9rem;
+            margin-bottom: 2px;
+        }
+        .user-details p {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+        .logout-btn {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            margin-left: auto;
+        }
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.1);
+            color: #ef4444;
+        }
+    </style>
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2>Panel de Admin</h2>
+            <p>Sistema de Gestión Académica</p>
+        </div>
+        
+        <div class="menu-section">
+            <div class="menu-section-title">Inventario</div>
+            <div class="menu-item active" onclick="showSection('inventario', event)">
+                <svg viewBox="0 0 24 24"><path d="M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM10 4h4v2h-4V4zm10 16H4V8h16v12z"/></svg>
+                <span>Inventario</span>
+            </div>
+            <div class="menu-item" onclick="showSection('mantenimiento', event)">
+                <svg viewBox="0 0 24 24"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1-9.1c.4-.4 1-.4 1.4 0l2.3 2.3c.4.4.4 1.1 0 1.4z"/></svg>
+                <span>Mantenimiento</span>
+            </div>
+        </div>
+        
+        <div class="user-info">
+            <div class="user-info-content">
+                <div class="user-avatar" id="user-avatar">A</div>
+                <div class="user-details">
+                    <h4 id="user-name">Admin</h4>
+                    <p>admin@school.edu</p>
+                </div>
+                <button class="logout-btn" onclick="logout()" title="Cerrar sesión">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="content">
+        <!-- Inventario -->
+        <div id="inventario" class="section active">
+            <div class="page-header">
+                <h1>Inventario de Equipos</h1>
+                <button class="btn" onclick="abrirModalEquipo()">+ Nuevo Equipo</button>
+            </div>
+            
+            <div class="card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Nombre</th>
+                            <th>Estado</th>
+                            <th>Ubicación</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="equipos-table-body">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Mantenimiento -->
+        <div id="mantenimiento" class="section">
+            <div class="page-header">
+                <h1>Mantenimientos</h1>
+                <div style="display: flex; gap: 10px;">
+                    <select id="filtro-estado-mantenimiento" onchange="cargarMantenimientos()" style="padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 0.9rem;">
+                        <option value="">Todos los estados</option>
+                        <option value="pendiente">Pendiente</option>
+                        <option value="completado">Completado</option>
+                    </select>
+                    <button class="btn" onclick="abrirModalMantenimiento()">+ Nuevo Mantenimiento</button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Equipo</th>
+                            <th>Tipo</th>
+                            <th>Fecha Inicio</th>
+                            <th>Estado</th>
+                            <th>Fecha Fin</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="mantenimientos-table-body">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Equipo -->
+    <div id="modal-equipo" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-equipo-title">Nuevo Equipo</h2>
+                <span class="close-modal" onclick="cerrarModal('modal-equipo')">&times;</span>
+            </div>
+            <form id="form-equipo" onsubmit="guardarEquipo(event)">
+                <input type="hidden" id="equipo-id">
+                <div class="form-group">
+                    <label>Código de Inventario</label>
+                    <input type="text" id="equipo-codigo" placeholder="EQ-001" required>
+                </div>
+                <div class="form-group">
+                    <label>Nombre</label>
+                    <input type="text" id="equipo-nombre" placeholder="Nombre del equipo" required>
+                </div>
+                <div class="form-group">
+                    <label>Estado</label>
+                    <select id="equipo-estado" required>
+                        <option value="disponible">Disponible</option>
+                        <option value="mantenimiento">Mantenimiento</option>
+                        <option value="baja">De Baja</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Ubicación</label>
+                    <input type="text" id="equipo-ubicacion" placeholder="Sala, laboratorio, etc.">
+                </div>
+                <div class="form-group">
+                    <label>Descripción</label>
+                    <textarea id="equipo-descripcion" rows="3" placeholder="Características del equipo"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="cerrarModal('modal-equipo')">Cancelar</button>
+                    <button type="submit" class="btn">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Mantenimiento -->
+    <div id="modal-mantenimiento" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-mantenimiento-title">Nuevo Mantenimiento</h2>
+                <span class="close-modal" onclick="cerrarModal('modal-mantenimiento')">&times;</span>
+            </div>
+            <form id="form-mantenimiento" onsubmit="guardarMantenimiento(event)">
+                <input type="hidden" id="mantenimiento-id">
+                <div class="form-group">
+                    <label>Equipo</label>
+                    <select id="mantenimiento-equipo" required>
+                        <option value="">Seleccionar...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Tipo de Mantenimiento</label>
+                    <select id="mantenimiento-tipo" required>
+                        <option value="">Seleccionar...</option>
+                        <option value="preventivo">Preventivo</option>
+                        <option value="correctivo">Correctivo</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Fecha Inicio</label>
+                    <input type="date" id="mantenimiento-fecha" required>
+                </div>
+                <div class="form-group">
+                    <label>Descripción del Problema</label>
+                    <textarea id="mantenimiento-descripcion" rows="3" placeholder="Describe el problema o mantenimiento a realizar"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="cerrarModal('modal-mantenimiento')">Cancelar</button>
+                    <button type="submit" class="btn">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Ver Mantenimiento -->
+    <div id="modal-ver-mantenimiento" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Detalles del Mantenimiento</h2>
+                <span class="close-modal" onclick="cerrarModal('modal-ver-mantenimiento')">&times;</span>
+            </div>
+            <div id="detalles-mantenimiento">
+                <div class="form-group">
+                    <label>Equipo</label>
+                    <p id="mantenimiento-equipo-nombre">-</p>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Tipo</label>
+                        <p id="mantenimiento-tipo">-</p>
+                    </div>
+                    <div class="form-group">
+                        <label>Estado</label>
+                        <p id="mantenimiento-estado">-</p>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Fecha Inicio</label>
+                        <p id="mantenimiento-fecha-inicio">-</p>
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha Fin</label>
+                        <p id="mantenimiento-fecha-fin">-</p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Descripción del Problema</label>
+                    <p id="mantenimiento-descripcion">-</p>
+                </div>
+                <div class="form-group">
+                    <label>Acciones Realizadas</label>
+                    <p id="mantenimiento-acciones">-</p>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Técnico Responsable</label>
+                        <p id="mantenimiento-tecnico">-</p>
+                    </div>
+                    <div class="form-group">
+                        <label>Costo</label>
+                        <p id="mantenimiento-costo">-</p>
+                    </div>
+                </div>
+            </div>
+            <div class="form-actions" id="mantenimiento-actions">
+                <button type="button" class="btn btn-secondary" onclick="cerrarModal('modal-ver-mantenimiento')">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/inventario.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = Auth.getUser();
+            if (!user) {
+                Auth.logout();
+                return;
+            }
+            
+            document.getElementById('user-name').textContent = user.nombre_completo || user.username;
+            document.getElementById('user-avatar').textContent = (user.nombre_completo || user.username).charAt(0).toUpperCase();
+        });
+
+        function logout() {
+            Auth.logout();
+        }
+
+        function cerrarModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        window.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                e.target.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

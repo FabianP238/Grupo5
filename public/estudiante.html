@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal del Estudiante</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            min-height: 100vh;
+        }
+        .header {
+            background: #3498db;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            font-size: 1.5rem;
+        }
+        .student-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .student-avatar {
+            width: 50px;
+            height: 50px;
+            background: #2980b9;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .content {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .info-item {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 4px;
+        }
+        .info-item label {
+            display: block;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .info-item span {
+            font-size: 16px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #ddd;
+            margin-bottom: 20px;
+        }
+        .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            font-weight: bold;
+            color: #666;
+        }
+        .tab.active {
+            border-bottom-color: #3498db;
+            color: #3498db;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Tables */
+        .grade-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            margin-top: 15px;
+        }
+        .grade-table th,
+        .grade-table td {
+            border: none;
+            border-bottom: 1px solid #f1f5f9;
+            padding: 14px 16px;
+            text-align: center;
+        }
+        .grade-table th {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 16px 20px;
+        }
+        .grade-table tr:last-child td {
+            border-bottom: none;
+        }
+        .grade-table tbody tr {
+            transition: all 0.2s ease;
+        }
+        .grade-table tbody tr:hover {
+            background: linear-gradient(90deg, #ebf5fb 0%, #fff 50%);
+        }
+        .grade-table tbody tr:nth-child(even) {
+            background: #fafafa;
+        }
+        .grade-table tbody tr:nth-child(even):hover {
+            background: linear-gradient(90deg, #ebf5fb 0%, #fff 50%);
+        }
+        .grade-table .subject-header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+        }
+        .grade-table .promedio {
+            background: linear-gradient(135deg, #27ae60 0%, #219a52 100%);
+            color: white;
+            font-weight: bold;
+        }
+        .grade-table .final {
+            background: linear-gradient(135deg, #f39c12 0%, #d68910 100%);
+            color: white;
+            font-weight: bold;
+        }
+        .grade-table .quimestre-header {
+            background: linear-gradient(135deg, #2980b9 0%, #1f6391 100%);
+        }
+        
+        /* Summary Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .summary-card {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .summary-card h3 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+        .summary-card.green {
+            background: linear-gradient(135deg, #27ae60, #219a52);
+        }
+        .summary-card.orange {
+            background: linear-gradient(135deg, #f39c12, #d68910);
+        }
+        .summary-card.red {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+        
+        /* PDF Button */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #219a52;
+        }
+        .btn-download {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: #e74c3c;
+            color: white;
+            border-radius: 50px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+        }
+        .btn-download:hover {
+            background: #c0392b;
+        }
+        
+        /* PDF Styles (hidden, used for generation) */
+        .pdf-content {
+            display: none;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>🎓 Portal del Estudiante</h1>
+        <div class="student-info">
+            <div class="student-avatar" id="student-avatar">E</div>
+            <div>
+                <div id="student-name">Estudiante</div>
+                <div id="student-grade" style="font-size: 12px; opacity: 0.8;">Grado</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="content">
+        <!-- Información del Estudiante -->
+        <div class="card">
+            <h2>📋 Información Personal</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <label>Cédula</label>
+                    <span id="info-cedula">-</span>
+                </div>
+                <div class="info-item">
+                    <label>Email</label>
+                    <span id="info-email">-</span>
+                </div>
+                <div class="info-item">
+                    <label>Período Académico</label>
+                    <span id="info-periodo">-</span>
+                </div>
+                <div class="info-item">
+                    <label>Grado</label>
+                    <span id="info-grado">-</span>
+                </div>
+                <div class="info-item">
+                    <label>Número de Matrícula</label>
+                    <span id="info-matricula">-</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resumen de Calificaciones -->
+        <div class="card">
+            <h2>📊 Resumen de Calificaciones</h2>
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <h3 id="summary-promedio">-</h3>
+                    <p>Promedio General</p>
+                </div>
+                <div class="summary-card green">
+                    <h3 id="summary-materias">-</h3>
+                    <p>Materias Aprobadas</p>
+                </div>
+                <div class="summary-card orange">
+                    <h3 id="summary-quimestres">3</h3>
+                    <p>Quimestres</p>
+                </div>
+                <div class="summary-card">
+                    <h3 id="summary-actividades">-</h3>
+                    <p>Actividades Calificadas</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calificaciones por Quimestre -->
+        <div class="card">
+            <h2>📝 Calificaciones Detalladas</h2>
+            
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('quimestre1', event)">Q1</div>
+                <div class="tab" onclick="switchTab('quimestre2', event)">Q2</div>
+                <div class="tab" onclick="switchTab('quimestre3', event)">Q3</div>
+                <div class="tab" onclick="switchTab('anual', event)">Promedio Anual</div>
+            </div>
+
+            <!-- Quimestre 1 -->
+            <div id="quimestre1" class="tab-content active">
+                <h3 style="margin-bottom: 15px;">Primer Quimestre</h3>
+                <div id="calificaciones-q1"></div>
+            </div>
+
+            <!-- Quimestre 2 -->
+            <div id="quimestre2" class="tab-content">
+                <h3 style="margin-bottom: 15px;">Segundo Quimestre</h3>
+                <div id="calificaciones-q2"></div>
+            </div>
+
+            <!-- Quimestre 3 -->
+            <div id="quimestre3" class="tab-content">
+                <h3 style="margin-bottom: 15px;">Tercer Quimestre</h3>
+                <div id="calificaciones-q3"></div>
+            </div>
+
+            <!-- Promedio Anual -->
+            <div id="anual" class="tab-content">
+                <h3 style="margin-bottom: 15px;">Promedio Anual por Materia</h3>
+                <div id="promedio-anual"></div>
+            </div>
+        </div>
+
+        <!-- Leyenda -->
+        <div class="card">
+            <h2>📖 Leyenda de Calificaciones</h2>
+            <table class="grade-table">
+                <thead>
+                    <tr>
+                        <th>Rango</th>
+                        <th>Significado</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>9.0 - 10.0</td>
+                        <td>Excelente</td>
+                        <td style="color: #27ae60; font-weight: bold;">Aprobado</td>
+                    </tr>
+                    <tr>
+                        <td>7.0 - 8.99</td>
+                        <td>Muy Bueno</td>
+                        <td style="color: #27ae60; font-weight: bold;">Aprobado</td>
+                    </tr>
+                    <tr>
+                        <td>5.0 - 6.99</td>
+                        <td>Aceptable</td>
+                        <td style="color: #f39c12; font-weight: bold;">Suficiente</td>
+                    </tr>
+                    <tr>
+                        <td>< 5.0</td>
+                        <td>Insuficiente</td>
+                        <td style="color: #e74c3c; font-weight: bold;">Reprobado</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Botón de descarga PDF -->
+    <button class="btn btn-download" onclick="generarPDF()">
+        📄 Descargar PDF
+    </button>
+
+    <!-- Template para PDF (oculto) -->
+    <div id="pdf-template" class="pdf-content">
+        <div style="padding: 40px;">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <h1>Reporte de Calificaciones</h1>
+                <h2 id="pdf-student-name"></h2>
+                <p id="pdf-periodo"></p>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <h3>Información del Estudiante</h3>
+                <p><strong>Cédula:</strong> <span id="pdf-cedula"></span></p>
+                <p><strong>Grado:</strong> <span id="pdf-grado"></span></p>
+                <p><strong>Número de Matrícula:</strong> <span id="pdf-matricula"></span></p>
+            </div>
+            
+            <div id="pdf-calificaciones"></div>
+            
+            <div style="margin-top: 40px; text-align: center;">
+                <p>Fecha de generación: <span id="pdf-fecha"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/estudiante.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</body>
+</html>
